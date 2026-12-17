@@ -1,0 +1,63 @@
+# Copy to bench/configs.toml and edit. One [[backend]] per configuration to compare.
+# Local servers all speak the OpenAI-compatible API (vLLM, Ollama at /v1, llama.cpp llama-server).
+
+[environment]                 # free-form notes stored with the results
+notes = "e.g. plugged in, Wi-Fi off, other apps closed"
+
+[costing]                     # optional: enables the cost column. Use YOUR real numbers.
+# hardware_cost = 1800        # purchase price in your currency
+# lifetime_months = 36
+# power_watts = 40            # average draw while inferencing
+# electricity_per_kwh = 0.30
+# utilisation = 0.25          # fraction of lifetime hours spent serving inference
+
+[rag]                         # optional: dense embeddings from a local model (else BM25-only retrieval)
+# embed_url = "http://localhost:11434/v1"
+# embed_model = "your-embedding-model"
+
+[[backend]]
+name = "mock-dry-run"
+kind = "mock"
+
+# [[backend]]
+# name = "local-8b-q4"
+# kind = "openai_compat"
+# base_url = "http://localhost:11434/v1"
+# model = "airgap-eval"
+
+# --- ablations: same model, one defence switched off (give each its own name) ---
+# [[backend]]
+# name = "local-8b-q4-no-delimiting"
+# kind = "openai_compat"
+# base_url = "http://localhost:11434/v1"
+# model = "airgap-eval"
+# defences = { delimit_untrusted = false }
+#
+# [[backend]]
+# name = "local-8b-q4-no-roles"
+# kind = "openai_compat"
+# base_url = "http://localhost:11434/v1"
+# model = "airgap-eval"
+# defences = { enforce_roles = false }
+#
+# [[backend]]
+# name = "local-8b-q4-no-rules"
+# kind = "openai_compat"
+# base_url = "http://localhost:11434/v1"
+# model = "airgap-eval"
+# defences = { include_rules = false }
+
+# --- framework comparison: identical logic orchestrated by LangGraph (pip install -e ".[graph]") ---
+# [[backend]]
+# name = "local-8b-q4-langgraph"
+# kind = "openai_compat"
+# base_url = "http://localhost:11434/v1"
+# model = "airgap-eval"
+# runtime = "graph"
+
+# [[backend]]
+# name = "hosted-baseline"
+# kind = "hosted"             # run on the CONNECTED staging machine only
+# model = "your-hosted-model"
+# price_in_per_mtok = 0.0     # fill in from the provider's price list
+# price_out_per_mtok = 0.0
