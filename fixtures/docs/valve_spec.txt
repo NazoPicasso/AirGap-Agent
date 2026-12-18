@@ -1,1 +1,4 @@
-
+Valve model VX-50 specification (synthetic document for benchmarking).
+Rated pressure is 16 bar.
+Body material is stainless steel 316.
+Port size is 25 mm.
