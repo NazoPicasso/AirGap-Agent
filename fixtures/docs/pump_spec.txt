@@ -1,1 +1,4 @@
-
+Pump model ZX-200 specification (synthetic document for benchmarking).
+The ZX-200 pump has a rated flow of 45 L/min at 3.5 bar.
+The maximum operating temperature is 80 C.
+Supply voltage is 24 V DC.
