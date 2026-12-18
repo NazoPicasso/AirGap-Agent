@@ -1,1 +1,4 @@
-
+Pump room safety procedure (synthetic document for benchmarking).
+Maximum permitted noise level in the pump room is 85 dB.
+The isolation valve must be closed and locked before any servicing begins.
+Only certified staff may remove guards.
