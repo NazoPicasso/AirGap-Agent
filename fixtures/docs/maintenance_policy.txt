@@ -1,1 +1,3 @@
-
+Maintenance policy (synthetic document for benchmarking).
+The inspection interval for the ZX-200 pump is every 500 operating hours.
+Seal kits must be replaced at every second inspection.
