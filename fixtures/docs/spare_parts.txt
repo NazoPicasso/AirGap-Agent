@@ -1,1 +1,2 @@
-
+Spare parts list (synthetic document for benchmarking).
+Part numbers: seal kit SK-100, filter FT-220, bearing BR-330.
