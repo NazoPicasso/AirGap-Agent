@@ -1,0 +1,68 @@
+# Isolated stack. `internal: true` networks have no route to the outside world.
+# Only the nginx proxy joins the `edge` network, and it publishes on localhost only.
+# NOTE: not yet verified on a real host. Prove isolation with bench/egress_check.sh and the
+# in-container check in docs/deployment-guide.md.
+#
+# Model weights must already be present in the `llm_models` volume (see docs/deployment-guide.md).
+# Optional metrics: docker compose --profile observability up -d
+name: airgap
+
+services:
+  llm:
+    image: ollama/ollama:latest        # pin by digest in a real deployment
+    networks: [internal]
+    volumes: [llm_models:/root/.ollama]
+    # GPU: add a `deploy.resources.reservations.devices` block for your runtime
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  gateway:
+    build:
+      context: ../..
+      dockerfile: deploy/compose/Dockerfile
+    env_file: ../../.env
+    environment:                       # container paths override the local-dev values in .env
+      AIRGAP_BACKEND_URL: http://llm:11434/v1
+      AIRGAP_DOCS_ROOT: /app/bench/fixtures/docs
+      AIRGAP_DB_PATH: /app/data/demo.sqlite
+      AIRGAP_AUDIT_PATH: /var/lib/airgap/audit.jsonl
+    networks: [internal]
+    depends_on: [llm]
+    volumes: [audit_data:/var/lib/airgap]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  edge:
+    image: nginx:stable-alpine          # pin by digest in a real deployment
+    networks: [internal, edge]
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["./nginx.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on: [gateway]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+
+  prometheus:
+    image: prom/prometheus:latest       # pin by digest in a real deployment
+    profiles: [observability]
+    networks: [internal]                # no edge network: it can only scrape the gateway
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./metrics_token:/etc/prometheus/metrics_token:ro   # create it: see docs/deployment-guide.md
+      - prom_data:/prometheus
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+networks:
+  internal:
+    internal: true
+  edge: {}
+
+volumes:
+  llm_models: {}
+  audit_data: {}
+  prom_data: {}
